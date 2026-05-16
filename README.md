@@ -4,25 +4,8 @@ A minimal FastAPI-based RAG application designed to demonstrate AI infrastructur
 
 <br>
 
-<p align="center">
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" />
-  </a>
-  <a href="https://uv.sh/">
-    <img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" />
-  </a>
-  <a href="https://fastapi.tiangolo.com/">
-    <img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" />
-  </a>
-  <a href="https://www.docker.com/">
-    <img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" />
-  </a>
-  <a href="https://kubernetes.io/">
-    <img src="https://img.shields.io/badge/Kubernetes-white?logo=kubernetes" alt="Kubernetes" />
-  </a>
-  <a href="https://opensource.org/licenses/MIT">
-    <img src="https://img.shields.io/badge/License-MIT-informational" alt="License" />
-  </a>
+<p align="center" style="margin-bottom: -0.5rem;">
+<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
 </p>
 
 ---
@@ -47,7 +30,7 @@ You open CloudWatch. You see a spike. **The Redis slowlog is already overwritten
 A minimal **FastAPI RAG application** that generates real Redis keys so BetterDB has actual data to monitor — no fake seeding, no mock data.
 
 ```
-betterdb-yt-collab/
+betterdb-rag-observability/
 │
 ├── rag/
 │   ├── config.py       ← pydantic-settings + Redis + OpenAI clients
