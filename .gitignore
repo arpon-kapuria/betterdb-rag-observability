@@ -24,6 +24,7 @@ package-lock.json
 
 # macOS
 .DS_Store
+.vscode
 
 # Secrets / PDFs
 BetterDB_YouTube_Proposal.pdf

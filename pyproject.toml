@@ -24,6 +24,7 @@ dependencies = [
     "numpy>=1.26.0",
     "pydantic-settings>=2.8.0",
     "python-multipart>=0.0.9",
+    "sentence-transformers>=5.5.0",
 ]
 
 [tool.ruff]
