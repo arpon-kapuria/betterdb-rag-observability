@@ -2,6 +2,7 @@
 
 A minimal FastAPI-based RAG application built to demonstrate Redis/Valkey observability using BetterDB. The stack combines FastAPI, Redis/Valkey, sentence-transformers embeddings, OpenRouter-hosted LLM inference, and BetterDB telemetry to analyze real RAG pipeline behavior.
 
+
 The project showcases:
 - semantic caching
 - session memory tracking
@@ -9,13 +10,13 @@ The project showcases:
 - latency attribution in RAG pipelines
 - BetterDB MCP-powered debugging workflows
 
-<p align="center" style="margin-bottom: -0.5rem;">
-<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
-</p>
+📘 Full observability walkthrough, debugging scenarios, latency experiments, and BetterDB workflows are documented in this article: [BetterDB-Powered RAG Observability and Latency Analysis](https://arpon-kapuria.github.io/components/article.html?article=betterdb-rag-observability)
 
 <br>
 
-📘 Full observability walkthrough, debugging scenarios, latency experiments, and BetterDB workflows are documented in this article: [BetterDB-Powered RAG Observability and Latency Analysis](https://arpon-kapuria.github.io/components/article.html?article=betterdb-rag-observability)
+<p align="center" style="margin-bottom: -0.5rem;">
+<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
+</p>
 
 ---
 
@@ -98,7 +99,7 @@ docker-compose ps
 
 #### 5. Connect Valkey to BetterDB
 
-**Generate BetterDB credentials:** `BetterDB → Manage Connections → Add Connection → Via Agent`
+Generate BetterDB credentials: `BetterDB → Manage Connections → Add Connection → Via Agent`
 
 **Run the BetterDB agent:**
 
@@ -111,20 +112,19 @@ docker run -d --name betterdb-agent \
   betterdb/agent:latest
 ```
 
-**Verify connection:**
+On Linux, replace `host.docker.internal` with `172.17.0.1`.
+
+Verify connection:
 
 ```bash
 docker logs betterdb-agent
 ```
 
-**Expected log:**
+Expected log:
 
 ```text
 [Agent] WebSocket connected, sending hello
 ```
-
-> On Linux, replace `host.docker.internal` with `172.17.0.1`.
-
 
 #### 6. Start the FastAPI Server
 
@@ -133,7 +133,7 @@ docker logs betterdb-agent
 uvicorn rag.main:app --reload --port 8000
 ```
 
-**Swagger docs:**
+Swagger docs:
 
 ```text
 http://localhost:8000/docs
@@ -147,7 +147,7 @@ http://localhost:8000/docs
 curl http://localhost:8000/health
 ```
 
-**Expected Response:**
+Expected Response:
 ```json
 {"redis": "ok", "key_counts": {"rag:doc:": 0, "semantic_cache:": 0, "rate_limit:": 0, "langchain:memory:session:": 0}}
 ```
@@ -162,7 +162,7 @@ curl -F "file=@Arpon-Kapuria-CV.pdf" \
      http://localhost:8000/ingest
 ```
 
-**Expected Response:**
+Expected Response:
 ```json
 {"chunks_stored": 14, "source": "Arpon-Kapuria-CV.pdf", "keys_preview": ["rag:doc:abc...", ...]}
 ```
@@ -173,7 +173,7 @@ curl -F "file=@Arpon-Kapuria-CV.pdf" \
 curl http://localhost:8000/stats
 ```
 
-**Expected Response:**
+Expected Response:
 ```
 {
   "rag:doc": {
@@ -231,7 +231,6 @@ curl -X POST http://localhost:8000/query \
 | `rate_limit:user_{id}:minute` | Per-minute rate limiting | 60s |
 | `rate_limit:user_{id}:hour` | Per-hour rate limiting | 3600s |
 | `langchain:memory:session:{id}` | Session memory | None |
-
 
 
 ## License
