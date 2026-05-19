@@ -1,231 +1,240 @@
-# BetterDB Observability Pipeline
+# RAG Observability w BetterDB
 
-A minimal FastAPI-based RAG application designed to demonstrate AI infrastructure observability using BetterDB and Redis/Valkey. The project showcases semantic caching, session memory, rate limiting, and latency analysis in real-world RAG workflows. Built with FastAPI, OpenAI, Redis, and UV, it provides a complete local setup for monitoring and debugging RAG pipeline behavior through BetterDB observability tooling.
+A minimal FastAPI-based RAG application built to demonstrate Redis/Valkey observability using BetterDB. The stack combines FastAPI, Redis/Valkey, sentence-transformers embeddings, OpenRouter-hosted LLM inference, and BetterDB telemetry to analyze real RAG pipeline behavior.
 
-<br>
+The project showcases:
+- semantic caching
+- session memory tracking
+- Redis-backed rate limiting
+- latency attribution in RAG pipelines
+- BetterDB MCP-powered debugging workflows
 
 <p align="center" style="margin-bottom: -0.5rem;">
 <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
 </p>
 
----
+<br>
 
-## The Problem
-
-You ship a RAG pipeline. It uses Redis for semantic caching, agent memory, and rate limiting. Three weeks later:
-
-- A LangChain agent runs overnight — **10,000 HSET commands** on one session key
-- Your semantic cache grows to **450 MB** — nobody set TTLs
-- Someone hits your LLM rate limiter **10,000+ times in 30 seconds**
-- RAG pipeline p95 latency creeps up — **HGETALL is the bottleneck**, invisible in aggregate
-
-You open CloudWatch. You see a spike. **The Redis slowlog is already overwritten** — 128 entries, gone in 0.1 seconds at 1,000 cmd/s.
-
-**BetterDB persists everything. Query it hours later, in plain English, from Claude Code.**
+📘 Full observability walkthrough, debugging scenarios, latency experiments, and BetterDB workflows are documented in this article: [BetterDB-Powered RAG Observability and Latency Analysis](https://arpon-kapuria.github.io/components/article.html?article=betterdb-rag-observability)
 
 ---
 
 ## 📂 Project Structure
 
-A minimal **FastAPI RAG application** that generates real Redis keys so BetterDB has actual data to monitor — no fake seeding, no mock data.
-
-```
+```text
 betterdb-rag-observability/
 │
 ├── rag/
-│   ├── config.py       ← pydantic-settings + Redis + OpenAI clients
-│   ├── pipeline.py     ← ingest, retrieve, semantic cache, rate limit, session
-│   └── main.py         ← FastAPI: POST /ingest  POST /query  GET /stats  GET /health
-├── docker-compose.yml  ← local Valkey (alternative to Upstash)
-├── step-by-step.md     ← full demo walkthrough with all commands
-├── .env.example        ← credential template
-└── pyproject.toml      ← Python dependencies
+│   ├── config.py        # pydantic-settings + Redis + OpenAI clients
+│   ├── pipeline.py      # ingestion, retrieval, semantic cache, rate limit, session memory
+│   └── main.py          # fastAPI endpoints
+│
+├── docker-compose.yml   # local Valkey setup
+├── pyproject.toml       # dependency declaration (uv-managed)
+├── uv.lock              # locked dependencies for reproducibility
+├── README.md                
+├── .gitignore
+└── .env   
 ```
 
----
 
-## Redis Key Patterns Generated
 
-| Key Pattern | Written by | TTL | BetterDB Feature |
-|---|---|---|---|
-| `rag:doc:{sha256}` | `POST /ingest` | **None — the bug** | Feature 2, 5 |
-| `semantic_cache:{md5}` | `POST /query` | **None — the bug** | Feature 2 |
-| `rate_limit:user_{id}:minute` | `POST /query` | 60s ✓ | Feature 4 |
-| `rate_limit:user_{id}:hour` | `POST /query` | 3600s ✓ | Feature 4 |
-| `langchain:memory:session:{id}` | `POST /query` | **None — the bug** | Feature 3 |
+## 🛠️ Tech Stack
 
----
+- **Python 3.13**
+- **FastAPI** – API Server
+- **UV** – Package Manager
+- **Docker** – Container Management
+- **OpenRouter** - LLM Inference (`nvidia/nemotron-3-super-120b-a12b`)
+- **Sentence Transformers** - Embeddings (`BAAI/bge-base-en-v1.5`)
+- **Redis / Valkey** - Vector/Cache Store
+- **BetterDB** - Observability + MCP
+
 
 ## 🚀 Quick Start Guide
 
-#### 1. Clone the repository
+- Python 3.12+
+- [UV](https://uv.sh/) package manager
+- Git
+
+#### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/arpon-kapuria/betterdb-rag-observability.git
 cd betterdb-rag-observability
 ```
 
-#### 2. Install dependencies
+#### 2. Install Dependencies
 
 ```bash
-uv venv --python 3.12 && source .venv/bin/activate
-uv pip install fastapi uvicorn pypdf numpy pydantic-settings python-multipart openai redis python-dotenv
+# Using uv package manager
+uv sync --locked
+
+# This creates a .venv and installs all required packages.
 ```
 
-#### 3. Configure .env
+#### 3. Configure Environment Variables
 
-```bash
-cp .env.example .env
-# Fill in: OPENAI_API_KEY, REDIS_URL, BETTERDB_TOKEN
-```
+Create a `.env` file:
 
-**Option A — Upstash Redis (cloud, zero infra):**
-```dotenv
-REDIS_URL=rediss://default:YOUR_TOKEN@quiet-flea-79665.upstash.io:6379
-```
+```env
+BETTERDB_CLOUD_URL=<betterdb_websocket_url>
+BETTERDB_TOKEN=<betterdb_agent_token>
 
-**Option B — Local Valkey (Docker, better for slowlog demo):**
-```dotenv
+OPENAI_API_KEY=<openrouter_api_key>
+
 REDIS_URL=redis://localhost:6379
 ```
+
+#### 4. Start Local Valkey
+
 ```bash
-docker-compose up -d   # start Valkey
-docker-compose ps      # health check
+# Pulls the image (Valkey) from Docker Hub and start the container.
+docker-compose up -d
+
+# Verify container health
+docker-compose ps
 ```
 
-#### 4. Connect Redis to BetterDB cloud
+#### 5. Connect Valkey to BetterDB
 
-BetterDB → Manage Connections → + Add Connection → Via Agent → copy token.
+**Generate BetterDB credentials:** `BetterDB → Manage Connections → Add Connection → Via Agent`
 
-**Upstash:**
+**Run the BetterDB agent:**
+
 ```bash
 docker run -d --name betterdb-agent \
-  -e VALKEY_HOST=quiet-flea-79665.upstash.io \
-  -e VALKEY_PORT=6379 \
-  -e VALKEY_TLS=true \
-  -e VALKEY_USERNAME=default \
-  -e VALKEY_PASSWORD=YOUR_UPSTASH_TOKEN \
-  -e BETTERDB_CLOUD_URL=wss://betterdb-test1.app.betterdb.com/agent/ws \
-  -e BETTERDB_TOKEN=YOUR_BETTERDB_AGENT_TOKEN \
-  betterdb/agent:latest
-```
-
-**Local Valkey:**
-```bash
-docker run -d --name betterdb-agent-local \
   -e VALKEY_HOST=host.docker.internal \
   -e VALKEY_PORT=6379 \
-  -e BETTERDB_CLOUD_URL=wss://betterdb-test1.app.betterdb.com/agent/ws \
-  -e BETTERDB_TOKEN=YOUR_BETTERDB_AGENT_TOKEN \
+  -e BETTERDB_CLOUD_URL=<betterdb_websocket_url> \
+  -e BETTERDB_TOKEN=<betterdb_agent_token> \
   betterdb/agent:latest
 ```
 
-#### 5. Start FastAPI
+**Verify connection:**
 
 ```bash
+docker logs betterdb-agent
+```
+
+**Expected log:**
+
+```text
+[Agent] WebSocket connected, sending hello
+```
+
+> On Linux, replace `host.docker.internal` with `172.17.0.1`.
+
+
+#### 6. Start the FastAPI Server
+
+```bash
+# Run the FastAPI application locally 
 uvicorn rag.main:app --reload --port 8000
 ```
 
-#### 6. Ingest a PDF
+**Swagger docs:**
+
+```text
+http://localhost:8000/docs
+```
+
+## Test the Endpoints 
+
+#### 1. Health check (`/health`)
 
 ```bash
-curl -F "file=@BetterDB_YouTube_Proposal.pdf" \
+curl http://localhost:8000/health
+```
+
+**Expected Response:**
+```json
+{"redis": "ok", "key_counts": {"rag:doc:": 0, "semantic_cache:": 0, "rate_limit:": 0, "langchain:memory:session:": 0}}
+```
+
+#### 2. Ingest a PDF (`/ingest`)
+
+Upload the PDF manually through the endpoint UI or use the command below.
+
+```bash
+curl -F "file=@Arpon-Kapuria-CV.pdf" \
      -H "X-User-ID: demo" \
      http://localhost:8000/ingest
 ```
 
-#### 7. Query
+**Expected Response:**
+```json
+{"chunks_stored": 14, "source": "Arpon-Kapuria-CV.pdf", "keys_preview": ["rag:doc:abc...", ...]}
+```
+
+#### 3. Check stats (`/stats`)
+
+```bash
+curl http://localhost:8000/stats
+```
+
+**Expected Response:**
+```
+{
+  "rag:doc": {
+    "count": 14,
+    "sample_keys": [
+      "rag:doc:f25b6e2bf5cb18aa0432464a718d79f46a166b9429ddc80380dc154e523e2ed0",
+      "rag:doc:a95c55da8669b990f483e06ad0747b6f78630fa7a9e29ba9c8001dc7981d8c56",
+      "rag:doc:84c31d027bc86669fcc32c3b9899fa0dac3a531f42533ad8257fcf8f3e4c2d09"
+    ],
+    "sample_ttls": {
+      "rag:doc:f25b6e2bf5cb18aa0432464a718d79f46a166b9429ddc80380dc154e523e2ed0": -1,
+      "rag:doc:a95c55da8669b990f483e06ad0747b6f78630fa7a9e29ba9c8001dc7981d8c56": -1,
+      "rag:doc:84c31d027bc86669fcc32c3b9899fa0dac3a531f42533ad8257fcf8f3e4c2d09": -1
+    }
+  },
+  "semantic_cache": {
+    "count": 0,
+    "sample_keys": [],
+    "sample_ttls": {}
+  },
+  "rate_limit": {
+    "count": 0,
+    "sample_keys": [],
+    "sample_ttls": {}
+  },
+  "langchain:memory:session": {
+    "count": 0,
+    "sample_keys": [],
+    "sample_ttls": {}
+  },
+  "_config": {
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "llm_model": "nvidia/nemotron-3-super-120b-a12b:free",
+    "cache_threshold": 0.85,
+    "rate_limit_minute": 10
+  }
+}
+```
+
+#### 8. Query the RAG Pipeline (`/query`)
 
 ```bash
 curl -X POST http://localhost:8000/query \
      -H "Content-Type: application/json" \
      -H "X-User-ID: demo" \
-     -d '{"query": "What is BetterDB?", "session_id": "default"}'
+     -d '{"query": "Where did the candidate graduate from?", "session_id": "default"}'
 ```
 
----
+## Redis Key Patterns
 
-## 5 BetterDB Features Demonstrated
+| Key Pattern | Purpose | TTL |
+|---|---|---|
+| `rag:doc:{sha256}` | Document chunk storage | None |
+| `semantic_cache:{md5}` | Semantic cache | None |
+| `rate_limit:user_{id}:minute` | Per-minute rate limiting | 60s |
+| `rate_limit:user_{id}:hour` | Per-hour rate limiting | 3600s |
+| `langchain:memory:session:{id}` | Session memory | None |
 
-#### Feature 1 — MCP Server: Debug in Plain English
 
-Ask Claude Code questions — BetterDB answers from real Redis data:
-
-```
-"What are the slowest commands in the last 24h?"
-"Show me memory breakdown by namespace"
-"Who are the top clients by command count?"
-"Show me any anomalies detected"
-```
-
-#### Feature 2 — Semantic Cache TTL Bug
-
-After `/ingest` + `/query`:
-- `rag:doc:*` — 21 keys, ~31 KB each, **w/TTL = 0**
-- `semantic:cache:*` — 1+ keys, ~31 KB each, **w/TTL = 0**
-
-Memory grows unbounded. No CloudWatch alert fires.
-
-**Fix:** `r.expire(cache_key, 604800)` — 7 days TTL.
-
-#### Feature 3 — Agent Memory Runaway
-
-Run multiple queries with the same `session_id`:
-- Key count stays **1** (one HASH key)
-- Memory grows per query: 850B → 2KB → 4KB → ...
-- **w/TTL = 0** — grows forever
-
-#### Feature 4 — Rate Limiter Burst Detection
-
-Fire 20 parallel requests — queries 11–20 return `HTTP 429`:
-
-```bash
-curl ... &
-curl ... &
-# × 20
-wait && echo "done"
-```
-
-See full burst command in [step-by-step.md](step-by-step.md) Section 6.
-
-#### Feature 5 — HGETALL Latency Attribution
-
-```
-Per-key HGETALL (Upstash):     avg=264ms   p95=272ms
-Full scan 21 keys (Upstash):   ~6000ms     ← Redis is the bottleneck
-Full scan 21 keys (local):     ~5ms        ← 1200× faster
-```
-
-**Fix:** Pipeline all HGETALLs into one round-trip: `~6000ms → ~300ms`.
-
----
-
-## Full Walkthrough
-
-See **[step-by-step.md](step-by-step.md)** for:
-- All curl commands
-- All Claude Code MCP questions
-- Both Upstash and local Valkey setup
-- Troubleshooting guide
-- Before/after fix comparisons
-
----
-
-## 🛠️ Tech Stack
-
-| Component | Choice |
-|---|---|
-| API | FastAPI 0.120 |
-| LLM | OpenAI gpt-4o-mini |
-| Embeddings | text-embedding-3-small |
-| Redis (cloud) | Upstash Redis |
-| Redis (local) | Valkey 8.1 (Docker) |
-| Observability | BetterDB cloud + agent |
-| MCP | BetterDB MCP → Claude Code |
-| Package manager | uv |
-
----
 
 ## License
 
 This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
+
