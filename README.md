@@ -24,18 +24,33 @@ The project showcases:
 
 ```text
 betterdb-rag-observability/
-│
 ├── rag/
-│   ├── config.py        # pydantic-settings + Redis + OpenAI clients
-│   ├── pipeline.py      # ingestion, retrieval, semantic cache, rate limit, session memory
-│   └── main.py          # fastAPI endpoints
+│   ├── main.py                ← entrypoint: uvicorn rag.main:app
+│   ├── pipeline.py            ← orchestrates the full RAG query flow
+│   │
+│   ├── core/                  ← pure, dependency-free building blocks
+│   │   ├── config.py          ← Settings + singleton getters
+│   │   ├── keys.py            ← Redis key pattern helpers
+│   │   └── utils.py           ← cosine_similarity, chunk_text
+│   │
+│   ├── services/              ← one concern per file
+│   │   ├── ingestion.py       ← PDF → chunks → Redis
+│   │   ├── cache.py           ← semantic cache lookup + store
+│   │   ├── retrieval.py       ← SCAN rag:doc:* + top-k ranking
+│   │   ├── rate_limiter.py    ← INCR/EXPIRE per-minute & per-hour
+│   │   └── session.py         ← langchain-style session memory
+│   │
+│   └── api/                   ← FastAPI routers, one per domain
+│       ├── ingest.py          ← POST /ingest
+│       ├── query.py           ← POST /query
+│       └── observability.py   ← GET /health, GET /stats
 │
-├── docker-compose.yml   # local Valkey setup
-├── pyproject.toml       # dependency declaration (uv-managed)
-├── uv.lock              # locked dependencies for reproducibility
-├── README.md                
+├── docker-compose.yml         ← local Valkey setup
+├── pyproject.toml             ← dependency declaration (uv-managed)
+├── uv.lock                    ← locked dependencies for reproducibility
+├── README.md
 ├── .gitignore
-└── .env   
+└── .env  
 ```
 
 
@@ -101,7 +116,7 @@ docker-compose ps
 
 Generate BetterDB credentials: `BetterDB → Manage Connections → Add Connection → Via Agent`
 
-**Run the BetterDB agent:**
+Run the BetterDB agent:
 
 ```bash
 docker run -d --name betterdb-agent \
