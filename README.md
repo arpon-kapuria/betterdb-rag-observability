@@ -1,4 +1,4 @@
-# RAG Observability w BetterDB
+# RAG Observability Analysis with BetterDB
 
 A minimal FastAPI-based RAG application built to demonstrate Redis/Valkey observability using BetterDB. The stack combines FastAPI, Redis/Valkey, sentence-transformers embeddings, OpenRouter-hosted LLM inference, and BetterDB telemetry to analyze real RAG pipeline behavior.
 
