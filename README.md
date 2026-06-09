@@ -1,4 +1,14 @@
+<div align="center">
+
 # RAG Observability Analysis with BetterDB
+
+<br>
+
+<p align="center" style="margin-bottom: -0.5rem;">
+<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
+</p>
+  
+</div>
 
 A minimal FastAPI-based RAG application built to demonstrate Redis/Valkey observability using BetterDB. The stack combines FastAPI, Redis/Valkey, sentence-transformers embeddings, OpenRouter-hosted LLM inference, and BetterDB telemetry to analyze real RAG pipeline behavior.
 
@@ -11,12 +21,6 @@ The project showcases:
 - BetterDB MCP-powered debugging workflows
 
 📘 Full observability walkthrough, debugging scenarios, latency experiments, and BetterDB workflows are documented in this article: [BetterDB-Powered RAG Observability and Latency Analysis](https://arpon-kapuria.github.io/components/article.html?article=betterdb-rag-observability)
-
-<br>
-
-<p align="center" style="margin-bottom: -0.5rem;">
-<a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-white?logo=python" alt="Python" /></a> <a href="https://uv.sh/"><img src="https://img.shields.io/badge/UV-white?logo=uv" alt="uv" /></a> <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-white?logo=fastapi" alt="FastAPI" /></a> <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-white?logo=docker" alt="Docker" /></a> <a href="https://valkey.io/"><img src="https://img.shields.io/badge/Valkey-white?logo=redis" alt="Valkey" /></a> <a href="https://betterdb.ai/"><img src="https://img.shields.io/badge/BetterDB-white" alt="BetterDB" /></a> <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-informational" alt="License" /></a>
-</p>
 
 ---
 
